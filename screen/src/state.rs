@@ -58,6 +58,8 @@ impl Grid {
 pub struct ScreenState {
     health: u8,
     pub grid: Grid,
+    /// Names of the items currently displayed in the inventory panel.
+    pub inventory: Vec<String>,
     command_input: String,
 }
 
@@ -86,6 +88,7 @@ impl Default for ScreenState {
         Self {
             health: 100,
             grid: Grid::new(5, 5),
+            inventory: Vec::new(),
             command_input: String::new(),
         }
     }

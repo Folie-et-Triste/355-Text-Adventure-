@@ -34,8 +34,20 @@ pub fn draw(input: &str, area: Rect) {
     draw_rectangle(area.x, area.y, area.w, area.h, theme::PANEL);
     draw_rectangle_lines(area.x, area.y, area.w, area.h, 2.0, theme::BORDER);
     let pad = (area.h * 0.2).clamp(2.0, 12.0);
-    let font = (area.h * 0.38).clamp(8.0, 22.0);
+    let font = (area.h * 0.5).clamp(8.0, 40.0);
     let available = (area.w - 2.0 * pad).max(0.0);
+    if input.is_empty()
+        && measure_text("> Enter a command...", None, font as u16, 1.0).width <= available
+    {
+        draw_text(
+            "> Enter a command...",
+            area.x + pad,
+            area.y + (area.h + font) / 2.0,
+            font,
+            theme::MUTED,
+        );
+        return;
+    }
     let mut visible = input;
     while !visible.is_empty()
         && measure_text(&format!("> {visible}_"), None, font as u16, 1.0).width > available

@@ -11,6 +11,15 @@ pub fn draw(grid: &Grid, area: Rect, title: &str) {
     let pad = (area.w.min(area.h) * 0.06).clamp(2.0, 16.0);
     let font = (area.w.min(area.h) * 0.085).clamp(8.0, 22.0);
     draw_text(title, area.x + pad, area.y + pad + font, font, theme::TEXT);
+    let rule_y = area.y + pad * 1.5 + font;
+    draw_line(
+        area.x + pad,
+        rule_y,
+        area.x + area.w - pad,
+        rule_y,
+        1.0,
+        theme::BORDER,
+    );
     let top = pad * 2.0 + font;
     let cell = ((area.w - 2.0 * pad) / grid.width() as f32)
         .min((area.h - top - pad) / grid.height() as f32)
