@@ -58,9 +58,19 @@ impl Grid {
 pub struct ScreenState {
     health: u8,
     pub grid: Grid,
+    command_input: String,
 }
 
 impl ScreenState {
+    /// Text currently being edited by the player.
+    pub fn command_input(&self) -> &str {
+        &self.command_input
+    }
+
+    pub(crate) fn command_input_mut(&mut self) -> &mut String {
+        &mut self.command_input
+    }
+
     pub fn health(&self) -> u8 {
         self.health
     }
@@ -76,6 +86,7 @@ impl Default for ScreenState {
         Self {
             health: 100,
             grid: Grid::new(5, 5),
+            command_input: String::new(),
         }
     }
 }

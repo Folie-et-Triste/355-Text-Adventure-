@@ -1,5 +1,5 @@
 use macroquad::prelude::*;
-use screen::{ScreenState, draw_screen};
+use screen::{ScreenState, draw_screen, poll_command};
 
 fn window_config() -> Conf {
     Conf {
@@ -13,8 +13,12 @@ fn window_config() -> Conf {
 
 #[macroquad::main(window_config)]
 async fn main() {
-    let state = ScreenState::default();
+    let mut state = ScreenState::default();
     loop {
+        if let Some(command) = poll_command(&mut state) {
+            // The game can pass this command to its parser in the future.
+            println!("Command submitted: {command}");
+        }
         draw_screen(&state);
         next_frame().await;
     }

@@ -8,6 +8,10 @@ Macroquad, the dependency currently configured for this package.
 `src/ui/mod.rs` arranges them. The small map and the large grid show the same
 data. The default is a 5 by 5 grid with 100 health.
 
+The command box is always ready for typing. Press Backspace to delete the last
+character and Enter to submit. Blank commands are ignored. The preview prints
+submitted commands to the terminal until the parser is connected.
+
 Other Rust packages can depend on `screen` with a path dependency and update a
 `ScreenState` before calling `draw_screen` in their Macroquad frame loop:
 
@@ -18,10 +22,15 @@ let mut display = ScreenState::default();
 display.set_health(75); // Clamped to 0 through 100.
 display.grid = Grid::new(5, 5); // Dimensions can be changed later.
 display.grid.set(2, 2, Cell::Player); // Coordinates start at (0, 0).
-// Call screen::draw_screen(&display) each frame inside a Macroquad window.
+// Inside the Macroquad frame loop:
+if let Some(command) = screen::poll_command(&mut display) {
+    // Pass `command` to the game parser here.
+}
+screen::draw_screen(&display);
 ```
 
 `Grid::set` returns `false` for out-of-bounds coordinates. The game is responsible
 for mapping its own state to these presentation values, including clearing the
-old player cell when moving. This is a layout preview; it does not yet handle
-commands, game rules, saving, or loading.
+old player cell when moving. `poll_command` should be called once per frame; it
+returns each submitted command once, with surrounding whitespace removed. The
+game owns parsing, game rules, saving, and loading.
