@@ -4,7 +4,7 @@ use macroquad::prelude::Rect;
 pub struct Layout {
     pub health: Rect,
     pub dungeon: Rect,
-    pub map: Rect,
+    pub status: Rect,
     pub inventory: Rect,
     pub input: Rect,
 }
@@ -21,46 +21,51 @@ impl Layout {
         let input_height = (inner_height * 0.16).min(80.0);
         let body_height = (inner_height - header_height - input_height - 2.0 * gap).max(0.0);
         let body_y = margin + header_height + gap;
-        let (dungeon, map, inventory) = if inner_width >= 600.0 {
-            let map_width = (inner_width * 0.27).min(280.0);
-            let dungeon_width = (inner_width - map_width - gap).max(0.0);
-            let map_height = (body_height * 0.55).min(map_width * 1.12);
-            let inventory_y = body_y + map_height + gap;
+        let (dungeon, status, inventory) = if inner_width >= 600.0 {
+            let status_width = (inner_width * 0.27).min(280.0);
+            let dungeon_width = (inner_width - status_width - gap).max(0.0);
+            let status_height = (body_height * 0.55).min(status_width * 1.12);
+            let inventory_y = body_y + status_height + gap;
             (
                 Rect::new(margin, body_y, dungeon_width, body_height),
-                Rect::new(margin + dungeon_width + gap, body_y, map_width, map_height),
+                Rect::new(
+                    margin + dungeon_width + gap,
+                    body_y,
+                    status_width,
+                    status_height,
+                ),
                 Rect::new(
                     margin + dungeon_width + gap,
                     inventory_y,
-                    map_width,
-                    (body_height - map_height - gap).max(0.0),
+                    status_width,
+                    (body_height - status_height - gap).max(0.0),
                 ),
             )
         } else {
             let secondary_height = (body_height * 0.32).min(inner_width * 0.55);
             let dungeon_height = (body_height - secondary_height - gap).max(0.0);
-            let map_height = (secondary_height - gap).max(0.0) * 0.55;
-            let inventory_y = body_y + dungeon_height + gap + map_height + gap;
+            let status_height = (secondary_height - gap).max(0.0) * 0.55;
+            let inventory_y = body_y + dungeon_height + gap + status_height + gap;
             (
                 Rect::new(margin, body_y, inner_width, dungeon_height),
                 Rect::new(
                     margin,
                     body_y + dungeon_height + gap,
                     inner_width,
-                    map_height,
+                    status_height,
                 ),
                 Rect::new(
                     margin,
                     inventory_y,
                     inner_width,
-                    (secondary_height - map_height - gap).max(0.0),
+                    (secondary_height - status_height - gap).max(0.0),
                 ),
             )
         };
         Self {
             health: Rect::new(margin, margin, inner_width, header_height),
             dungeon,
-            map,
+            status,
             inventory,
             input: Rect::new(
                 margin,
@@ -83,7 +88,7 @@ mod tests {
             let regions = [
                 layout.health,
                 layout.dungeon,
-                layout.map,
+                layout.status,
                 layout.inventory,
                 layout.input,
             ];
