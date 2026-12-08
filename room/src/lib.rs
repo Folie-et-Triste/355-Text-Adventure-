@@ -1,10 +1,8 @@
 
 
-pub struct room {
+pub struct Room {
     desc: String,
     map_pos: (usize, usize),
     name: String,
-    pub  objects: Vec<&'static str>,
+    pub objects: Vec<&'static str>,
 }
-
-fn main() {}
