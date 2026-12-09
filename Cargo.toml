@@ -2,5 +2,4 @@
 
 [workspace]
 resolver = "3"
-members = ["character","parser", "screen"]
-
+members = ["character","parser", "screen", "room"]

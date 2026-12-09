@@ -4,6 +4,5 @@
     <mapping directory="$PROJECT_DIR$" vcs="Git" />
     <mapping directory="$PROJECT_DIR$/character" vcs="Git" />
     <mapping directory="$PROJECT_DIR$/parser" vcs="Git" />
-    <mapping directory="$PROJECT_DIR$/screen" vcs="Git" />
   </component>
 </project>

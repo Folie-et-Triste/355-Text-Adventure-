@@ -1,9 +1,9 @@
-struct player{
+pub struct player{
     health: i32,
-    inventroy: Vec<&'static str>,
+    pub inventroy: Vec<&'static str>,
     damage: i32
 }
-struct enemy{
+pub struct enemy{
     health: i32,
     damage: i32
 }

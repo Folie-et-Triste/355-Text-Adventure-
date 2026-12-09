@@ -1,6 +1,7 @@
-use regex::Regex;
+use regex::{Regex, regex};
 use std::collections::{HashMap, HashSet};
-use phf::phf_map;
+extern crate room;
+extern crate character;
 //type Verb = Box<dyn Fn() + Send + Sync + 'static>;
 //type VerbNoun = dyn Fn(String);
 //type VerbNounNoun = dyn Fn(String,String);
@@ -33,8 +34,12 @@ let mut result= "";
     }
     return result;
 }
-fn checkObject(inv: Vec<&str>, items: Vec<&str>){
-    
+fn checkObject(inv: Vec<&str>, items: Vec<&str>, word: &str) -> bool{
+    if(inv.contains(&word) || items.contains(&word)){
+        return true
+    }else{
+        return false;
+    }
 }
 fn parse(input: String) {
 
@@ -43,14 +48,25 @@ fn parse(input: String) {
     if CheckVerb(line[0]) == "false"{
         println!("Bad Command");
     }
-    let command = Vec![line[0]];
+    let command = vec![line[0]];
     for word in line.iter(){
         if CheckVerb(word) == "false" {
             break;
         }
 
     }
+fn addItem(item : &'static str, curScreen: &mut room::Room, mut player: character::player) -> bool{
+    if curScreen.objects.contains(&item){
+        curScreen.objects.retain(|&value| value != item);
+        player.inventroy.push(item);
 
+        return true;}
+    return false;
+
+
+
+    }
+}
 
     // while loop that continues if there is no verbs and the vec is not empty
     //looking for one or two objects
@@ -59,7 +75,7 @@ fn parse(input: String) {
 
 
 
-}
+
 
 fn main() {
     
