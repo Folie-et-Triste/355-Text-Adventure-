@@ -390,6 +390,7 @@ name = "screen"
 version = "0.1.0"
 dependencies = [
  "macroquad",
+ "room",
 ]
 
 [[package]]
