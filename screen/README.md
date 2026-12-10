@@ -20,7 +20,12 @@ points once. Type `help` for commands or `quit` to leave. For example, try
   translate its output into `Action`. The UI and rooms do not need to change.
 - The demo supplies a `PreviewPlayer` with health, score, and inventory.
   Integrate the character team's data through `PlayerState`, so their player
-  remains the source of truth. Combat actions should be dispatched through the
-  coordinator to `character` once the team exposes that interface.
+  remains the source of truth. The coordinator already dispatches combat
+  actions to `character` and synchronizes health and consumed items.
 
-The demo has no combat and does not require the parser or character crates.
+The Lost Study also has an optional goblin encounter powered by the
+`character` crate. Type `challenge goblin`, then `attack`, `defend`,
+`use silver coin`, or `flee`. The silver coin comes from the garden;
+using it consumes it. Health carries back to exploration, and fleeing
+returns you to the corridor. Combat is not required to solve the three rooms.
+The demo does not require the parser crate.

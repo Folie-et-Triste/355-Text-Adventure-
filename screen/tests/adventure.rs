@@ -5,6 +5,35 @@ use room::{Item, Location};
 use screen::game::{Game, PreviewPlayer};
 
 #[test]
+fn goblin_uses_adventure_health_and_inventory() {
+    let mut game = Game::new(PreviewPlayer::default());
+    for command in ["west", "challenge goblin"] {
+        preview::submit(&mut game, command).unwrap();
+    }
+    assert!(preview::submit(&mut game, "use silver coin").unwrap().contains("do not have"));
+    preview::submit(&mut game, "attack").unwrap();
+    assert_eq!(game.view().health, 97);
+    preview::submit(&mut game, "east").unwrap();
+    assert_eq!(game.view().location, Location::Study);
+    preview::submit(&mut game, "flee").unwrap();
+    assert_eq!(game.view().location, Location::Corridor);
+    assert!(game.view().encounter.is_none());
+
+    for command in [
+        "north", "take water flask", "water plant", "take silver coin", "south",
+        "west", "challenge goblin",
+    ] {
+        preview::submit(&mut game, command).unwrap();
+    }
+    assert_eq!(game.view().encounter.unwrap().player_health(), 97);
+    preview::submit(&mut game, "use silver coin").unwrap();
+    assert!(game.view().encounter.is_none());
+    assert!(!game.view().goblin_present);
+    assert!(!game.view().inventory.contains(&Item::Coin));
+    assert_eq!(game.view().health, 97);
+}
+
+#[test]
 fn submitted_commands_complete_all_three_rooms() {
     let mut game = Game::new(PreviewPlayer::default());
     assert_eq!(game.view().location, Location::Corridor);

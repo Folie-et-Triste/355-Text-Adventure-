@@ -2,8 +2,9 @@
 //! team's parser when it can return structured actions.
 use room::{Direction::*, Item, Puzzle::*};
 use screen::game::{Action, Game, PlayerState, View};
+use character::{Item as CombatItem, PlayerAction};
 
-pub const HELP: &str = "Commands: look, go north/south/east/west, take <item>, water plant, shelve book, light lantern, quit.";
+pub const HELP: &str = "Commands: look, go north/south/east/west, take <item>, water plant, shelve book, light lantern, quit. In the study: challenge goblin. In combat: attack, defend, use silver coin, flee.";
 
 enum Input {
     Action(Action),
@@ -25,6 +26,11 @@ fn input(text: &str) -> Input {
         "water plant" => Action::Solve(WaterPlant),
         "shelve book" => Action::Solve(ShelveBook),
         "light lantern" => Action::Solve(LightLantern),
+        "challenge goblin" => Action::ChallengeGoblin,
+        "attack" => Action::Combat(PlayerAction::Attack),
+        "defend" => Action::Combat(PlayerAction::Defend),
+        "use silver coin" | "use coin" => Action::Combat(PlayerAction::UseItem(CombatItem::Coin)),
+        "flee" => Action::Combat(PlayerAction::Flee),
         _ => {
             let Some(name) = command.strip_prefix("take ") else { return Input::Unknown; };
             let items = [Item::Flask, Item::Book, Item::Matches, Item::Coin, Item::Bookmark, Item::Map];
@@ -49,6 +55,16 @@ pub fn submit(game: &mut Game<impl PlayerState>, command: &str) -> Option<String
 
 /// Preview command wording lives here so the renderer stays parser-independent.
 pub fn hint(view: &View<'_>) -> String {
+    if view.health == 0 {
+        return "Type quit to leave.".into();
+    }
+    if view.encounter.is_some() {
+        return if view.inventory.contains(&Item::Coin) {
+            "Try: attack  |  defend  |  use silver coin  |  flee".into()
+        } else {
+            "Try: attack  |  defend  |  flee".into()
+        };
+    }
     if let Some(item) = view.objects.first() {
         return format!("Try: take {}", item.name());
     }
@@ -56,6 +72,7 @@ pub fn hint(view: &View<'_>) -> String {
         Some(WaterPlant) => "Try: water plant".into(),
         Some(ShelveBook) => "Try: shelve book".into(),
         Some(LightLantern) => "Try: light lantern".into(),
+        None if view.goblin_present => "Try: challenge goblin  |  go east".into(),
         None => {
             let direction = view.location.exits().split(',').next().unwrap_or("north");
             format!("Try: go {direction}  |  help")

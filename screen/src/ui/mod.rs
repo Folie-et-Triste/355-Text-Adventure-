@@ -53,9 +53,20 @@ pub fn draw(font: &Font, view: &View<'_>, message: &str, input: &str, hint: &str
 
     panel(&canvas, 24.0, 282.0, 568.0, 180.0);
     canvas.text(view.location.name(), 44.0, 314.0, 26.0, TEXT);
-    paragraph(&canvas, view.description, 44.0, 345.0, 528.0, TEXT);
-    canvas.text(&format!("Exits: {}", view.location.exits()), 44.0, 413.0, 20.0, TEAL);
-    canvas.text(&format!("In reach: {}", items(view.objects, "nothing")), 44.0, 441.0, 20.0, GOLD);
+    if let Some(encounter) = view.encounter {
+        canvas.text(
+            &format!("{} health: {}", encounter.enemy_kind().name(), encounter.enemy_health()),
+            44.0, 351.0, 22.0, GOLD,
+        );
+        paragraph(&canvas, encounter.next_intent().description(), 44.0, 390.0, 528.0, TEXT);
+    } else {
+        if view.goblin_present {
+            canvas.text("Goblin present", 410.0, 314.0, 18.0, GOLD);
+        }
+        paragraph(&canvas, view.description, 44.0, 345.0, 528.0, TEXT);
+        canvas.text(&format!("Exits: {}", view.location.exits()), 44.0, 413.0, 20.0, TEAL);
+        canvas.text(&format!("In reach: {}", items(view.objects, "nothing")), 44.0, 441.0, 20.0, GOLD);
+    }
 
     panel(&canvas, 606.0, 282.0, 250.0, 180.0);
     canvas.text("Inventory", 626.0, 314.0, 24.0, TEAL);
