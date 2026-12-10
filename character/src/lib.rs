@@ -113,13 +113,23 @@ impl CombatEncounter {
     /// Creates a console-prototype encounter with one Torch and one Coin, so
     /// either special solution can be tried immediately.
     pub fn new(enemy_kind: EnemyKind) -> Self {
+        Self::with_player(enemy_kind, PLAYER_MAX_HEALTH, vec![Item::Torch, Item::Coin])
+    }
+
+    /// Start an encounter with the adventure player's current combat resources.
+    pub fn with_player(enemy_kind: EnemyKind, health: i32, inventory: Vec<Item>) -> Self {
+        let player_health = health.clamp(0, PLAYER_MAX_HEALTH);
         Self {
             enemy_kind,
             enemy_health: enemy_kind.max_health(),
-            player_health: PLAYER_MAX_HEALTH,
-            inventory: vec![Item::Torch, Item::Coin],
+            player_health,
+            inventory,
             round: 0,
-            status: EncounterStatus::Ongoing,
+            status: if player_health == 0 {
+                EncounterStatus::Defeat
+            } else {
+                EncounterStatus::Ongoing
+            },
         }
     }
 

@@ -1,59 +1,31 @@
-# Screen
+# The Three Doors
 
-Run the layout from the workspace root with `cargo run -p screen`. It uses
-Macroquad, the dependency currently configured for this package.
+Run `cargo run -p screen` from the workspace root. The game opens a
+Macroquad window with a text map, room description, inventory, health, and
+score. Type directly into the command box, use Backspace to edit, and press
+Enter to submit. The map uses labels and symbols as well as color.
+Resize the window to scale the entire interface while keeping its proportions.
 
-`src/state.rs` defines the public presentation data. `src/ui/health.rs` and
-`src/ui/grid.rs` draw the components, `src/ui/theme.rs` holds the colors, and
-`src/ui/mod.rs` arranges them. A status panel shows the current level and score beside the dungeon,
-or below it in a narrow window. The inventory panel sits below the status panel.
-The default is a 9 by 5 grid with
-100 health and an empty inventory.
+You start in the corridor with no rooms visited. Enter the three rooms in any
+order. Each has its own clue, supplies, and reward. Solving a room earns 10
+points once. Type `help` for commands or `quit` to leave. For example, try
+`go north`, `take water flask`, and `water plant`.
 
-The command box is always ready for typing. Press Backspace to delete the last
-character and Enter to submit. Blank commands are ignored. The preview prints
-submitted commands to the terminal until the parser is connected.
+- `room/src/adventure.rs` owns locations, exits, room descriptions, objects,
+  and puzzle state. It does not take command text or own the player.
+- `screen/src/game.rs` coordinates typed actions, tracks location and visits,
+  and provides the read-only view rendered by `screen/src/ui/mod.rs`.
+- `screen/src/preview.rs` is a fixed command adapter for the standalone demo.
+  Replace that adapter with a call to the parser team's public API and
+  translate its output into `Action`. The UI and rooms do not need to change.
+- The demo supplies a `PreviewPlayer` with health, score, and inventory.
+  Integrate the character team's data through `PlayerState`, so their player
+  remains the source of truth. The coordinator already dispatches combat
+  actions to `character` and synchronizes health and consumed items.
 
-Two 9×5 levels are defined in `src/levels`: the Forgotten Mine leads
-to the Flooded Archive, whose exit leads out of the dungeon. Each starts the
-player at its entrance and has walkable rooms, walls, descriptions, and items.
-These levels contain no enemies.
-
-The dungeon grid uses wall and floor sprites from `src/sprites/walls.png` and
-`src/sprites/tiles.png`. A violet circle
-marks the player, a gold dot marks a room with items, and a teal doorway marks
-the exit. The player marker temporarily covers the item or exit beneath it.
-The preview loads `ScreenSprites` once and passes it to
-`draw_screen_with_sprites`; `draw_screen` remains available for a color-only view.
-
-The level API is ready for the future parser: `move_player` checks walls,
-`current_room` provides its description and items, `take_item` moves an item to
-the player's inventory, and `exit_here` reports when an exit is reached. To
-move between levels while keeping the player, pass `level.into_player()` to
-the next level's constructor. Transitions and commands are not wired to the
-preview yet.
-
-Other Rust packages can depend on `screen` with a path dependency and update a
-`ScreenState` before calling `draw_screen` in their Macroquad frame loop:
-
-```rust
-use screen::{Cell, Grid, ScreenState};
-
-let mut display = ScreenState::default();
-display.set_health(75); // Clamped to 0 through 100.
-display.grid = Grid::new(5, 5); // Dimensions can be changed later.
-display.grid.set(2, 2, Cell::Player); // Coordinates start at (0, 0).
-display.inventory = vec!["Torch".into(), "Key".into()];
-// Inside the Macroquad frame loop:
-if let Some(command) = screen::poll_command(&mut display) {
-    // Pass `command` to the game parser here.
-}
-screen::draw_screen(&display);
-```
-
-`Grid::set` returns `false` for out-of-bounds coordinates. The game is responsible
-for mapping its own state to these presentation values, including clearing the
-old player cell when moving. `poll_command` should be called once per frame; it
-returns each submitted command once, with surrounding whitespace removed. The
-game owns parsing, game rules, saving, and loading. The inventory panel displays
-as many item names as fit; scrolling is not implemented yet.
+The Lost Study also has an optional goblin encounter powered by the
+`character` crate. Type `challenge goblin`, then `attack`, `defend`,
+`use silver coin`, or `flee`. The silver coin comes from the garden;
+using it consumes it. Health carries back to exploration, and fleeing
+returns you to the corridor. Combat is not required to solve the three rooms.
+The demo does not require the parser crate.

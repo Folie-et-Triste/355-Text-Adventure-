@@ -1,29 +1,38 @@
+mod preview;
+
 use macroquad::prelude::*;
-use screen::{assets::player::Player, levels::forgotten_mine};
-use screen::{ScreenSprites, ScreenState, draw_screen_with_sprites, poll_command};
+use screen::{
+    game::{Game, PreviewPlayer},
+    ui,
+};
 
 fn window_config() -> Conf {
     Conf {
-        window_title: "Dungeon Adventure".into(),
-        window_width: 960,
-        window_height: 720,
+        window_title: "The Three Doors".into(),
+        window_width: ui::DESIGN_WIDTH,
+        window_height: ui::DESIGN_HEIGHT,
         window_resizable: true,
+        high_dpi: true,
         ..Default::default()
     }
 }
 
 #[macroquad::main(window_config)]
 async fn main() {
-    let mut state = ScreenState::default();
-    let sprites = ScreenSprites::new();
-    let level = forgotten_mine(Player::new("Adventurer"));
+    let font = ui::load_font();
+    let mut game = Game::new(PreviewPlayer::default());
+    let mut message = String::from("Explore three rooms in any order. Type help for commands.");
+    let mut input = String::new();
+
     loop {
-        if let Some(command) = poll_command(&mut state) {
-            // The game can pass this command to its parser in the future.
-            println!("Command submitted: {command}");
+        if let Some(command) = ui::poll_command(&mut input) {
+            let Some(response) = preview::submit(&mut game, &command) else {
+                break;
+            };
+            message = response;
         }
-        state.set_level(&level);
-        draw_screen_with_sprites(&state, &sprites);
+        let view = game.view();
+        ui::draw(&font, &view, &message, &input, &preview::hint(&view));
         next_frame().await;
     }
 }
