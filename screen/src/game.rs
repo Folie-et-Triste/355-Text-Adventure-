@@ -11,6 +11,7 @@ pub enum Action {
     Solve(Puzzle),
     ChallengeGoblin,
     Combat(PlayerAction),
+
 }
 
 /// The player data the coordinator needs. The preview uses these values;
@@ -52,7 +53,7 @@ impl PlayerState for PreviewPlayer {
 }
 
 pub struct Game<P> {
-    location: Location,
+   pub location: Location,
     visited: BTreeSet<Location>,
     rooms: Rooms,
     player: P,

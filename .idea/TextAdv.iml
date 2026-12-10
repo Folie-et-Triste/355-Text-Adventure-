@@ -6,6 +6,7 @@
       <sourceFolder url="file://$MODULE_DIR$/parser/src" isTestSource="false" />
       <sourceFolder url="file://$MODULE_DIR$/screen/src" isTestSource="false" />
       <sourceFolder url="file://$MODULE_DIR$/room/src" isTestSource="false" />
+      <sourceFolder url="file://$MODULE_DIR$/screen/tests" isTestSource="true" />
       <excludeFolder url="file://$MODULE_DIR$/target" />
     </content>
     <orderEntry type="inheritedJdk" />

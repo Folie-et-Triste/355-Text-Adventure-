@@ -2,7 +2,9 @@
 //!
 //! The combat engine accepts structured actions and returns narration. It does
 //! not parse free-form commands or depend on the graphical screen crate.
-
+pub struct player{
+    pub inventroy : Vec<& 'static str>
+}
 use std::hash::{BuildHasher, Hash, Hasher, RandomState};
 
 const PLAYER_MAX_HEALTH: i32 = 100;
